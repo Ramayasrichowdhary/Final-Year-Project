@@ -21,7 +21,7 @@ def main_policelogin(request):
     return render(request,"main/main-policelogin.html")
 
 def admin_addnewcase(request):
-    if request.method == "POST" and request.FILES['photo']:
+    if request.method == "POST" and request.FILES.get('photo'):
         
         child = request.POST.get("child")
         father = request.POST.get("father")
@@ -134,13 +134,31 @@ def admin_find_match(request):
 
 
 def admin_match_person(request,id):
-    case = addcasemodel.objects.get(pk=id)
+    try:
+        case = addcasemodel.objects.get(pk=id)
+    except addcasemodel.DoesNotExist:
+        messages.error(request, 'Case not found')
+        return redirect('admin_find_match')
+
+    if not case.photo:
+        messages.error(request, 'Case has no photo to match')
+        return redirect('admin_find_match')
+
     user_cases = registercasemodel.objects.filter(status='Not Found')
+    if not user_cases.exists():
+        messages.info(request, 'No user submitted cases to match against. Users must register cases first.')
+        return redirect('admin_find_match')
+
     for i in user_cases:
-        status = detect_face(case.photo,i.photo)
-        print(status[0])
+        if not i.photo:
+            continue
+        try:
+            status = detect_face(case.photo, i.photo)
+        except Exception as e:
+            print('Error matching faces: {}'.format(e))
+            continue
         if status and status[0] == True:
-            print('yessss')
+            print('Match found!')
             i.status = 'Found'
             case.status = 'Found'
             i.save()
@@ -162,14 +180,17 @@ def admin_match_person(request,id):
                     'Cache-Control': "no-cache"
             }
                 # make a post request
-            response = requests.request("POST",
-                                            url,
-                                            data = my_data,
-                                            headers = headers)
-            print(response.text)
+            try:
+                response = requests.request("POST",
+                                                url,
+                                                data = my_data,
+                                                headers = headers)
+                print(response.text)
+            except Exception as e:
+                print('SMS sending failed: {}'.format(e))
 
-            messages.success(request, 'Match Found')
+            messages.success(request, 'Match Found! Case marked as Found.')
             return redirect('admin_find_match')
-    messages.info(request, 'Match not found')
+    messages.info(request, 'No matching face found in user submitted cases')
     return redirect('admin_find_match')
 

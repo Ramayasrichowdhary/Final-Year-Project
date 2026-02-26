@@ -26,7 +26,7 @@ SECRET_KEY = 'django-insecure-myj_1x-&*momc0)4h+6duy$pb16ri&$&ljpzsot!$qfv5@!mg6
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['*']
 
 
 # Application definition
@@ -78,23 +78,23 @@ WSGI_APPLICATION = 'missing_persons.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/4.1/ref/settings/#databases
 
-# DATABASES = {
-#     'default': {
-#         'ENGINE': 'django.db.backends.sqlite3',
-#         'NAME': BASE_DIR / 'db.sqlite3',
-#     }
-# }
-
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.mysql',
-        'NAME': 'missing_persons',
-        'HOST': '127.0.0.10',
-        'USER': 'root',
-        'PASSWORD': 'root',
-        'PORT':'3306',
+        'ENGINE': 'django.db.backends.sqlite3',
+        'NAME': BASE_DIR / 'db.sqlite3',
     }
 }
+
+# DATABASES = {
+#     'default': {
+#         'ENGINE': 'django.db.backends.mysql',
+#         'NAME': 'missing_persons',
+#         'HOST': '127.0.0.10',
+#         'USER': 'root',
+#         'PASSWORD': 'root',
+#         'PORT':'3306',
+#     }
+# }
 
 # Password validation
 # https://docs.djangoproject.com/en/4.1/ref/settings/#auth-password-validators

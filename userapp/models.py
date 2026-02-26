@@ -27,7 +27,7 @@ class registercasemodel(models.Model):
     mobile = models.CharField(max_length=50,null=True)
     email = models.EmailField(null=True)
     description = models.CharField(max_length=50,null=True)
-    photo = models.ImageField(null=True)
+    photo = models.ImageField(upload_to="images/",null=True)
     status = models.CharField(max_length=50,default='Not Found')
     
     class Meta:

@@ -4,10 +4,20 @@ from django.contrib import messages
 from adminapp.models import *
 from textblob import TextBlob
 
+def login_required_user(view_func):
+    """Decorator to check if user is logged in via session."""
+    def wrapper(request, *args, **kwargs):
+        if 'user_id' not in request.session:
+            messages.error(request, 'Please login first')
+            return redirect('main_userlogin')
+        return view_func(request, *args, **kwargs)
+    wrapper.__name__ = view_func.__name__
+    return wrapper
+
 # Create your views here.
 
 def main_userregistration(request):
-    if request.method == "POST" and request.FILES['photo']:
+    if request.method == "POST" and request.FILES.get('photo'):
         
         name = request.POST.get("name")
         father = request.POST.get("father")
@@ -59,6 +69,7 @@ def main_userlogin(request):
         
     return render(request,"main/main-userlogin.html")
 
+@login_required_user
 def user_dashboard(request):
     user1 = usermodel.objects.all().count()
     user2 = registercasemodel.objects.all().count()
@@ -68,6 +79,7 @@ def user_dashboard(request):
     cases = registercasemodel.objects.filter(user_case = user.user_id).count()
     return render(request,"user/user-dashboard.html",{"user1":user1,"user2":user2,"user3":user3,"cases":cases})
 
+@login_required_user
 def user_registercase(request):
     case_id = request.session['user_id']
     user = usermodel.objects.get(user_id = case_id)
@@ -77,8 +89,10 @@ def user_registercase(request):
         mobile = request.POST.get("moblie")
         email = request.POST.get("email")
         description = request.POST.get("description")
-        photo = request.FILES["photo"]
-        
+        photo = request.FILES.get("photo")
+        if not photo:
+            messages.error(request, 'Please upload a photo')
+            return redirect('user_registercase')
         
         registercasemodel.objects.create(
             name = name,
@@ -92,11 +106,12 @@ def user_registercase(request):
         messages.success(request,"Case has been register Successfully")        
     return render(request,"user/user-registercase.html")
 
+@login_required_user
 def user_cases(request):
-
     cases = addcasemodel.objects.filter(status='Not Found')
     return render(request,"user/user-cases.html",{'user':cases})
 
+@login_required_user
 def user_feedback(request):
     user_id = request.session['user_id']
     user = usermodel.objects.get(pk = user_id)
@@ -139,6 +154,7 @@ def user_feedback(request):
     
     return render(request,"user/user-feedback.html",{'np':user})
 
+@login_required_user
 def user_myprofile(request):
     id = request.session['user_id']
     user = usermodel.objects.get(user_id = id)
@@ -172,6 +188,7 @@ def user_myprofile(request):
         return redirect('user_myprofile')
     return render(request,"user/user-myprofile.html",{"user":user})
 
+@login_required_user
 def user_status(request):
     case_id = request.session['user_id']
     user = usermodel.objects.get(user_id = case_id)
